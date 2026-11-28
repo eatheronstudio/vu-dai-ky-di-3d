@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+    <meta name="theme-color" content="#0a0c10">
+    <meta name="description" content="Vũ Đại Ký Dị: Đêm Tàn Lò Gạch — Folk-Noir Bắc Bộ, chơi ngay trên trình duyệt.">
+    <title>Vũ Đại Ký Dị: Đêm Tàn Lò Gạch</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0a0c10; color: #c9b88a; font-family: Georgia, "Times New Roman", serif; }
+      #game { position: fixed; inset: 0; background: #0a0c10; }
+      #unity-canvas { display: block; width: 100%; height: 100%; background: #0a0c10; outline: none; }
+      #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: radial-gradient(ellipse at center, #141820 0%, #0a0c10 70%); transition: opacity .6s ease; }
+      #loading h1 { margin: 0; font-weight: normal; font-size: clamp(22px, 4vw, 44px); letter-spacing: .06em; text-align: center; color: #d8c79a; text-shadow: 0 0 18px rgba(200, 80, 40, .35); }
+      #loading p { margin: 0; font-size: 14px; letter-spacing: .2em; text-transform: uppercase; color: #7a6f58; }
+      #bar { width: min(360px, 70vw); height: 4px; background: #1c2029; border-radius: 2px; overflow: hidden; }
+      #bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #7a2a18, #d0702e); transition: width .2s ease; }
+      #fs-btn { position: absolute; right: 16px; bottom: 16px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(201, 184, 138, .35); border-radius: 8px; background: rgba(10, 12, 16, .65); color: #c9b88a; cursor: pointer; opacity: .55; transition: opacity .2s, background .2s; z-index: 10; }
+      #fs-btn:hover, #fs-btn:focus-visible { opacity: 1; background: rgba(30, 34, 44, .85); }
+      #fs-btn svg { width: 20px; height: 20px; }
+      #warning { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); max-width: 90vw; z-index: 20; font-family: system-ui, sans-serif; font-size: 14px; }
+      #warning div { margin-top: 6px; padding: 10px 14px; border-radius: 6px; background: #3a3220; color: #f0e2b8; }
+      #warning div.error { background: #5a1a14; color: #ffd9d0; }
+    </style>
+  </head>
+  <body>
+    <div id="game">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="loading">
+        <h1>Vũ Đại Ký Dị: Đêm Tàn Lò Gạch</h1>
+        <div id="bar"><div id="bar-fill"></div></div>
+        <p id="loading-text">Đang thắp đèn dầu… 0%</p>
+      </div>
+      <button id="fs-btn" type="button" title="Toàn màn hình (Fullscreen)" aria-label="Toàn màn hình">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+      </button>
+      <div id="warning"></div>
+    </div>
+    <script>
+      var canvas = document.getElementById("unity-canvas");
+      var gameRoot = document.getElementById("game");
+
+      function unityShowBanner(msg, type) {
+        var box = document.getElementById("warning");
+        var div = document.createElement("div");
+        div.textContent = msg;
+        if (type === "error") div.className = "error";
+        box.appendChild(div);
+        if (type !== "error") setTimeout(function () { box.removeChild(div); }, 5000);
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/WebGL_Deploy.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/WebGL_Deploy.data.unityweb",
+        frameworkUrl: buildUrl + "/WebGL_Deploy.framework.js.unityweb",
+        codeUrl: buildUrl + "/WebGL_Deploy.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Vu Dai Ky Di - Dem Tan Lo Gach",
+        productVersion: "0.1.0",
+        showBanner: unityShowBanner,
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+      };
+
+      function toggleFullscreen() {
+        var d = document;
+        if (d.fullscreenElement || d.webkitFullscreenElement) {
+          (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+        } else {
+          var req = gameRoot.requestFullscreen || gameRoot.webkitRequestFullscreen;
+          if (req) req.call(gameRoot);
+        }
+        canvas.focus();
+      }
+      document.getElementById("fs-btn").addEventListener("click", toggleFullscreen);
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function () {
+        var loading = document.getElementById("loading");
+        var fill = document.getElementById("bar-fill");
+        var text = document.getElementById("loading-text");
+        createUnityInstance(canvas, config, function (progress) {
+          var pct = Math.round(progress * 100);
+          fill.style.width = pct + "%";
+          text.textContent = "Đang thắp đèn dầu… " + pct + "%";
+        }).then(function () {
+          loading.style.opacity = "0";
+          setTimeout(function () { loading.style.display = "none"; }, 650);
+          canvas.focus();
+        }).catch(function (message) {
+          unityShowBanner(String(message), "error");
+        });
+      };
+      script.onerror = function () { unityShowBanner("Không tải được " + loaderUrl, "error"); };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
