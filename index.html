@@ -41,6 +41,15 @@
       var canvas = document.getElementById("unity-canvas");
       var gameRoot = document.getElementById("game");
 
+      // A refused pointer lock (embedded frame, re-lock right after Esc) is harmless, but left unhandled it reaches
+      // Unity's error handler as a crash alert. The game asks again on the next click.
+      var requestLock = canvas.requestPointerLock;
+      if (requestLock) canvas.requestPointerLock = function () {
+        var result = requestLock.apply(canvas, arguments);
+        if (result && result.catch) result.catch(function (e) { console.warn("Pointer lock refused: " + e.message); });
+        return result;
+      };
+
       function unityShowBanner(msg, type) {
         var box = document.getElementById("warning");
         var div = document.createElement("div");
@@ -51,12 +60,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebGL_Deploy.loader.js";
+      var loaderUrl = buildUrl + "/5529d7e7934e34b6834c73d60d9211e2.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/WebGL_Deploy.data.unityweb",
-        frameworkUrl: buildUrl + "/WebGL_Deploy.framework.js.unityweb",
-        codeUrl: buildUrl + "/WebGL_Deploy.wasm.unityweb",
+        dataUrl: buildUrl + "/d671b756dd80f7203648e1680748503c.data.unityweb",
+        frameworkUrl: buildUrl + "/d25ba467e7a56ff6ad92506c6c01d2e2.framework.js.unityweb",
+        codeUrl: buildUrl + "/46efc9d95dd4c6b911181e0f551a95bb.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Vu Dai Ky Di - Dem Tan Lo Gach",
