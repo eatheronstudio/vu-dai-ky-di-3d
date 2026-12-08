@@ -17,9 +17,13 @@ You play **Thầy đồ Thứ**, a poor scholar who scrapes by writing petitions
 | `W` `A` `S` `D` | Move |
 | Mouse | Look around |
 | `E` | Interact / pick up |
-| `1`–`4` | Select item slot |
+| `1`–`4` | Select dialogue choice |
 | `J` | Open journal |
+| `I` / `Tab` | Satchel: objectives, items, notes |
+| `Space` / `Enter` | Next line of dialogue |
 | `Esc` | Pause / release cursor |
+
+**The fight with Chí Phèo:** `W` `A` `S` `D` move · left click punch · hold right click block · `Space` dodge · `Q` special.
 
 Click the game canvas first so it captures keyboard and mouse. The ⛶ button in the bottom-right corner toggles fullscreen.
 
